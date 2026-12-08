@@ -39,4 +39,6 @@ Clearing Application
 
 1. Active NodeJS LTS (Long Term Support) version and associated supported NPM version.  (See https://nodejs.org)
 
+## Clearing cutoff
 
+Reversals received after 16:00 UTC settle in the next batch.
