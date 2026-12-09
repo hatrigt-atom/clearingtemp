@@ -40,3 +40,7 @@ Clearing Application
 1. Active NodeJS LTS (Long Term Support) version and associated supported NPM version.  (See https://nodejs.org)
 
 
+
+## Reversal batch size
+
+Reversals are batched 500 at a time; a batch that fails is retried once before it is parked.
