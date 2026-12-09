@@ -174,15 +174,18 @@ sap.ui.define([
 
                 let oItem = oModel.getProperty(sPath);
 
-                if (oEvent.getParameter("selected")) {
-                    await ActionHelper.clearingItemSelected(oContext, that, oItem);
-
-                } else {
-                    await ActionHelper.clearingItemUnSelected(oContext);
+                // A failed select left the table busy for good, so the user could not even
+                // undo the tick. The busy state is always released now; the error still surfaces.
+                try {
+                    if (oEvent.getParameter("selected")) {
+                        await ActionHelper.clearingItemSelected(oContext, that, oItem);
+                    } else {
+                        await ActionHelper.clearingItemUnSelected(oContext);
+                    }
+                    ActionHelper.calculateClearingAmnDifference(that);
+                } finally {
+                    oTable.setBusy(false);
                 }
-
-                ActionHelper.calculateClearingAmnDifference(that);
-                oTable.setBusy(false);
             },
 
             /**
