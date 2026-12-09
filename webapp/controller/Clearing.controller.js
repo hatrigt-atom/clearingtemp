@@ -587,19 +587,42 @@ sap.ui.define([
              * @param {sap.ui.base.Event} oEvent - The event object containing details about the button press
              */
             onClearAllButtonPress: function (oEvent) {
-                let oContexts = this.byId("clearingTable").getBinding().getContexts();
-                oContexts.forEach((oContext) => {
-                    let oModel = oContext.getModel(),
-                        sPath = oContext.getPath(),
-                        oObject = oContext.getObject();
-                    if (oObject.isClearable === true) {
-                        return;
-                    }
-                    oModel.setProperty(sPath + "/ClearableAmount", oObject.Amn, oContext);
-                    oModel.setProperty(sPath + "/isClearable", true, oContext);
-                });
+                this._setAllClearable(true);
             },
 
+            /**
+             * Marks every row of the clearing table clearable or not in one pass and refreshes the
+             * binding once at the end, instead of a model update per property per row (two change
+             * events per row, each re-rendering the table). Rows already in the target state are
+             * skipped. The difference per business partner is recomputed once afterwards so the
+             * processing status stays in step with the selection.
+             *
+             * @param {boolean} bClearable - true marks every row clearable with its full amount, false clears all
+             * @private
+             */
+            _setAllClearable: function (bClearable) {
+                let oTable = this.byId("clearingTable"),
+                    oBinding = oTable.getBinding(),
+                    oModel = oBinding.getModel(),
+                    aContexts = oBinding.getContexts(),
+                    iChanged = 0;
+                oBinding.suspend();
+                aContexts.forEach((oContext) => {
+                    let sPath = oContext.getPath(),
+                        oObject = oContext.getObject();
+                    if (oObject.isClearable === bClearable) {
+                        return;
+                    }
+                    oModel.setProperty(sPath + "/ClearableAmount", bClearable ? oObject.Amn : "0.000", oContext, true);
+                    oModel.setProperty(sPath + "/isClearable", bClearable, oContext, true);
+                    iChanged++;
+                });
+                oBinding.resume();
+                if (iChanged > 0) {
+                    oModel.refresh(true);
+                    ActionHelper.calculateClearingAmnDifference(this);
+                }
+            },
             /**
              * Event handler for the "UnClear All" button press.
              * This function iterates over all contexts bound to the "clearingTable" and sets the "ClearableAmount"
@@ -610,15 +633,8 @@ sap.ui.define([
              */
 
             onUnClearAllButtonPress: function (oEvent) {
-                let oContexts = this.byId("clearingTable").getBinding().getContexts();
-                oContexts.forEach((oContext) => {
-                    let oModel = oContext.getModel(),
-                        sPath = oContext.getPath();
-                    oModel.setProperty(sPath + "/ClearableAmount", "0.000", oContext);
-                    oModel.setProperty(sPath + "/isClearable", false, oContext);
-                });
-            },
-            /**
+                this._setAllClearable(false);
+            },            /**
              * Event handler for the "Payment" button press.
              * This function loads and opens the "AddPayment" fragment if it has not been created yet.
              * If the fragment already exists, it simply opens it. When creating the fragment for the first time,
