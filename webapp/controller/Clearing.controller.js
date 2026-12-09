@@ -572,6 +572,10 @@ sap.ui.define([
                 let currentItem = oModel.getProperty(sPath);
 
                 if (oEvent.getParameter("selected")) {
+                    if (!this._hasAmount(currentItem)) {
+                        oEvent.getSource().setSelected(false);
+                        return;
+                    }
                     oModel.setProperty(sPath + "/ClearableAmount", currentItem.Amn, oContext);
                 } else {
                     oModel.setProperty(sPath + "/ClearableAmount", "0.000", oContext);
@@ -592,12 +596,24 @@ sap.ui.define([
                     let oModel = oContext.getModel(),
                         sPath = oContext.getPath(),
                         oObject = oContext.getObject();
-                    if (oObject.isClearable === true) {
+                    if (oObject.isClearable === true || !this._hasAmount(oObject)) {
                         return;
                     }
                     oModel.setProperty(sPath + "/ClearableAmount", oObject.Amn, oContext);
                     oModel.setProperty(sPath + "/isClearable", true, oContext);
                 });
+            },
+
+            /**
+             * A row can only be cleared when it carries an amount. Header lines and cancelled
+             * documents arrive without one, and clearing them set ClearableAmount to undefined
+             * so the total went NaN.
+             *
+             * @param {object} oItem - The row object
+             * @returns {boolean} true when the row has an amount
+             */
+            _hasAmount: function (oItem) {
+                return oItem.Amn != undefined && oItem.Amn != "" && parseFloat(oItem.Amn) != 0;
             },
 
             /**
