@@ -210,12 +210,17 @@ sap.ui.define([
              */
             onUnSelectAllButtonPress: async function (oEvent) {
                 const that = this;
-                let oContexts = this.byId("clearingTable").getBinding().getContexts();
-                oContexts.forEach((oContext) => {
-                    ActionHelper.clearingItemUnSelected(oContext);
-                });
-
-                ActionHelper.calculateClearingAmnDifference(that);
+                const oTable = this.byId("clearingTable");
+                let oContexts = oTable.getBinding().getContexts();
+                // Every unselect is awaited before the difference is recomputed; the sum ran over
+                // rows that were still selected and the header showed a stale amount after a filter.
+                oTable.setBusy(true);
+                try {
+                    await Promise.all(oContexts.map((oContext) => ActionHelper.clearingItemUnSelected(oContext)));
+                    ActionHelper.calculateClearingAmnDifference(that);
+                } finally {
+                    oTable.setBusy(false);
+                }
 
             },
 
