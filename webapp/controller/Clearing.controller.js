@@ -595,6 +595,11 @@ sap.ui.define([
                     if (oObject.isClearable === true) {
                         return;
                     }
+                    // A row without an amount (a header line, a cancelled document) was marked
+                    // clearable with an undefined ClearableAmount and the sum came out NaN.
+                    if (oObject.Amn === undefined || oObject.Amn === null || oObject.Amn === "") {
+                        return;
+                    }
                     oModel.setProperty(sPath + "/ClearableAmount", oObject.Amn, oContext);
                     oModel.setProperty(sPath + "/isClearable", true, oContext);
                 });
