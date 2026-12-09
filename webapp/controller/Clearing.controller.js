@@ -251,6 +251,15 @@ sap.ui.define([
 
                 const that = this;
 
+                // A row whose binding context is gone (the table re-bound while the field was
+                // being edited) threw inside onAllocAmnChange and the difference was never
+                // recomputed; the input is reset and the user told instead.
+                if (!oContext) {
+                    oEvent.getSource().setValue("");
+                    MessageToast.show("The row is no longer available. Select it again.");
+                    return;
+                }
+
                 await ActionHelper.onAllocAmnChange(oContext, that);
                 await ActionHelper.calculateClearingAmnDifference(that);
 
