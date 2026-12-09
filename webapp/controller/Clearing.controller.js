@@ -572,6 +572,12 @@ sap.ui.define([
                 let currentItem = oModel.getProperty(sPath);
 
                 if (oEvent.getParameter("selected")) {
+                    // A row without an amount cannot be cleared by hand either: ticking it set
+                    // ClearableAmount to undefined and the total went NaN (same guard as Clear All).
+                    if (currentItem.Amn === undefined || currentItem.Amn === null || currentItem.Amn === "") {
+                        oEvent.getSource().setSelected(false);
+                        return;
+                    }
                     oModel.setProperty(sPath + "/ClearableAmount", currentItem.Amn, oContext);
                 } else {
                     oModel.setProperty(sPath + "/ClearableAmount", "0.000", oContext);
