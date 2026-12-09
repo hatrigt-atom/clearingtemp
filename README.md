@@ -40,3 +40,7 @@ Clearing Application
 1. Active NodeJS LTS (Long Term Support) version and associated supported NPM version.  (See https://nodejs.org)
 
 
+
+## Settlement window
+
+Settlements are grouped per clearing day and released at 16:00 UTC; a batch that misses the window rolls to the next day.
