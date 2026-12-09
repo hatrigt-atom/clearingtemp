@@ -628,12 +628,17 @@ sap.ui.define([
              * @param {sap.ui.base.Event} oEvent - The event object containing details about the button press
              */
             onPaymentButtonPress: function (oEvent) {
-
-
                 const oView = this.getView();
+                const aStatus = oView.getModel().getProperty("/ProcessingStatus") || [];
+                // No business partner in the processing status means nothing can be allocated:
+                // say so instead of opening a dialog whose partner list is empty.
+                if (aStatus.length === 0) {
+                    MessageToast.show("Select at least one document before adding a payment.");
+                    return;
+                }
                 const oData = {
                     Payment: 0.00,
-                    BusinessPartners: oView.getModel().getProperty("/ProcessingStatus").map(oBP => ({ BpName: oBP.BpName, Gpart: oBP.Gpart }))
+                    BusinessPartners: aStatus.map(oBP => ({ BpName: oBP.BpName, Gpart: oBP.Gpart }))
                 };
                 if (!this._oPaymentFragment) {
                     Fragment.load({
